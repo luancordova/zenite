@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZÊNITE | Digital Magazine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --acid-green: #bfff00;
+            --acid-glow: rgba(191, 255, 0, 0.35);
+            --bg-dark: #000;
+            --glass-bg: rgba(20, 20, 20, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --transition-apple: all 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        /* --- Custom Selection (Sublinhado Verde Ácido) --- */
+        ::selection {
+            background-color: var(--acid-green);
+            color: #000;
+        }
+        ::-moz-selection {
+            background-color: var(--acid-green);
+            color: #000;
+        }
+
+        * {
+            cursor: none;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(191, 255, 0, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.02) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* --- Lupa / Custom Cursor --- */
+        #custom-cursor {
+            width: 15px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: width 0.3s, height 0.3s, background 0.3s, transform 0.1s ease-out;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(255,255,255,0.2);
+        }
+
+        /* Efeito de Lupa de Vidro - Nítido e Ampliado */
+        .cursor-magnify {
+            width: 140px !important;
+            height: 140px !important;
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid rgba(255, 255, 255, 0.4) !important;
+            backdrop-filter: brightness(1.15) contrast(1.1) !important;
+            -webkit-backdrop-filter: brightness(1.15) contrast(1.1) !important;
+            box-shadow: 
+                0 15px 35px rgba(0,0,0,0.5), 
+                inset 0 0 20px rgba(255,255,255,0.1) !important;
+        }
+
+        /* Classe para ampliar e mudar cor do texto no hover */
+        .magnify-zone {
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+        .magnify-zone:hover {
+            color: var(--acid-green);
+        }
+        
+        /* Cursor sobre elementos de ação */
+        .cursor-hover {
+            width: 50px !important;
+            height: 50px !important;
+            background: var(--acid-green) !important;
+            mix-blend-mode: difference;
+            border: none !important;
+        }
+
+        /* --- Noise Overlay --- */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.03;
+            z-index: 9999;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* --- Glass Cards --- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 2.5rem;
+            overflow: hidden;
+            transition: var(--transition-apple);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(30, 30, 30, 0.7);
+            transform: translateY(-8px);
+            box-shadow: 0 15px 45px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        /* --- Typography --- */
+        .font-editorial { font-family: 'Fraunces', serif; }
+        .text-display { font-family: 'Fraunces', serif; font-weight: 900; letter-spacing: -0.05em; line-height: 0.85; }
+        
+        /* --- Navigation --- */
+        .glass-nav {
+            background: rgba(10, 10, 10, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-link {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            opacity: 0.5;
+            transition: var(--transition-apple);
+            position: relative;
+        }
+        .nav-link:hover, .nav-link.active { opacity: 1; color: var(--acid-green); }
+
+        /* --- Marquee --- */
+        .marquee-wrapper {
+            background: rgba(191, 255, 0, 0.85);
+            backdrop-filter: blur(10px);
+            color: #000;
+            padding: 12px 0;
+            font-weight: 900;
+            font-size: 10px;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .marquee-inner { display: inline-block; animation: marquee 40s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* --- Image Zoom --- */
+        .img-zoom { overflow: hidden; position: relative; }
+        .img-zoom img { 
+            transition: transform 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+            filter: grayscale(0.5) brightness(0.8);
+        }
+        .glass-card:hover .img-zoom img { transform: scale(1.05); filter: grayscale(0) brightness(1); }
+
+        /* --- Reader Overlay --- */
+        #reader-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            z-index: 5000;
+            overflow-y: auto;
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: scale(1); } }
+
+        .reading-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: var(--acid-green); width: 0%; z-index: 5001;
+            box-shadow: 0 0 15px var(--acid-green);
+        }
+
+        .hero-title-overlay {
+            position: absolute; bottom: 12%; left: 8%; z-index: 10; pointer-events: none;
+        }
+
+        .reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <div id="custom-cursor"></div>
+
+    <header class="glass-nav px-6 md:px-12 py-6">
+        <div class="max-w-[1800px] mx-auto flex justify-between items-center">
+            <div class="interactive">
+                <!-- Nome ZÊNITE fixado como texto estilizado -->
+                <h1 class="text-3xl font-black text-[#bfff00] tracking-tighter cursor-pointer hover:scale-110 transition-transform" onclick="filterByCategory('ALL')">ZÊNITE</h1>
+            </div>
+            <nav class="hidden md:flex gap-12">
+                <a href="javascript:void(0)" onclick="filterByCategory('ALL')" class="nav-link active interactive">Início</a>
+                <a href="javascript:void(0)" onclick="filterByCategory('CULTURA')" class="nav-link interactive">Cultura</a>
+                <a href="javascript:void(0)" onclick="filterByCategory('MÚSICA')" class="nav-link interactive">Música</a>
+                <a href="javascript:void(0)" onclick="filterByCategory('ARTES VISUAIS')" class="nav-link interactive">Artes</a>
+                <a href="javascript:void(0)" onclick="filterByCategory('UNDERGROUND')" class="nav-link interactive">Underground</a>
+            </nav>
+            <div class="md:hidden interactive p-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </div>
+        </div>
+    </header>
+
+    <div class="marquee-wrapper">
+        <div class="marquee-inner">
+            ZÊNITE : O ÁPICE DA VANGUARDA DIGITAL : 2025 EDITION : DISRUPTIVE CULTURE : BOLD IDEAS : ZÊNITE : O ÁPICE DA VANGUARDA DIGITAL : 2025 EDITION : DISRUPTIVE CULTURE : BOLD IDEAS :
+        </div>
+    </div>
+
+    <main class="max-w-[1800px] mx-auto px-6 md:px-12 py-16">
+        <section id="hero-article" class="mb-24"></section>
+        <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8"></div>
+        <div id="empty-state" class="hidden py-40 text-center">
+            <h3 class="text-display text-4xl opacity-20 italic">O silêncio precede a revolução.</h3>
+            <button onclick="filterByCategory('ALL')" class="mt-10 text-[10px] font-black uppercase tracking-[0.5em] text-[#bfff00] interactive underline underline-offset-8">Recarregar Fluxo</button>
+        </div>
+    </main>
+
+    <div id="reader-overlay">
+        <div class="reading-bar" id="progress-bar"></div>
+        <div class="sticky top-0 p-8 flex justify-between items-center z-50">
+            <button onclick="closeReader()" class="interactive p-4 bg-white/10 hover:bg-[#bfff00] hover:text-black rounded-full transition-all duration-300">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <span class="text-[9px] font-black tracking-[0.5em] text-[#bfff00]">ZÊNITE // TRANSMISSÃO <span id="reader-id">00</span></span>
+        </div>
+        <div class="max-w-4xl mx-auto px-6 pb-40">
+            <div id="reader-content" class="glass-card p-10 md:p-20 mt-12"></div>
+        </div>
+    </div>
+
+    <footer class="py-24 border-t border-white/5">
+        <div class="max-w-[1800px] mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-12 opacity-50">
+            <div class="text-[10px] font-black tracking-[1.2em]">ZÊNITE — 2025</div>
+            <div class="flex gap-10">
+                <a href="#" class="text-[9px] font-black tracking-widest hover:text-[#bfff00] interactive">INSTAGRAM</a>
+                <a href="#" class="text-[9px] font-black tracking-widest hover:text-[#bfff00] interactive">TWITTER</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const cursor = document.getElementById('custom-cursor');
+        
+        document.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        const setupInteractions = () => {
+            // Botões e links
+            document.querySelectorAll('.interactive').forEach(el => {
+                el.onmouseenter = () => cursor.classList.add('cursor-hover');
+                el.onmouseleave = () => cursor.classList.remove('cursor-hover');
+            });
+
+            // Zonas de texto que ativam a lupa
+            document.querySelectorAll('.magnify-zone').forEach(el => {
+                el.onmouseenter = () => {
+                    cursor.classList.add('cursor-magnify');
+                    el.style.transform = 'scale(1.01)';
+                    el.style.zIndex = '1';
+                };
+                el.onmouseleave = () => {
+                    cursor.classList.remove('cursor-magnify');
+                    el.style.transform = 'scale(1)';
+                    el.style.zIndex = 'auto';
+                };
+            });
+        };
+
+        const articles = [
+            {
+                id: 1,
+                title: "Liniker e 'Caju': A Voz que Redefine a MPB",
+                category: "MÚSICA",
+                content: "O novo álbum 'Caju' consolida Liniker como uma das maiores potências da música brasileira atual. É um projeto que não apenas celebra a ancestralidade, mas projeta um futuro onde o soul e o samba se fundem de forma inédita.\n\nCada faixa é um manifesto de liberdade e estética, elevando a produção nacional a um patamar de excelência global que há muito não se via no mainstream.",
+                date: "23 DEZ 2025",
+                image: "https://images.unsplash.com/photo-1514525253361-b83f859b73c0?auto=format&fit=crop&q=80&w=1400"
+            },
+            {
+                id: 2,
+                title: "Irmãs de Pau: Quebrando a Norma Underground",
+                category: "UNDERGROUND",
+                content: "A goteira está aberta. A dupla paulistana traz batidas eletrônicas cruas e letras que cortam como navalhas a hipocrisia social.\n\nNo palco, o corpo trans é o manifesto. Elas transformam o dancefloor num campo de batalha político e poético, onde o grave do funk encontra a distorção do techno em uma simbiose perfeita de resistência.",
+                date: "22 DEZ 2025",
+                image: "https://images.unsplash.com/photo-1598387181032-a3103a2db5b3?auto=format&fit=crop&q=80&w=1000"
+            },
+            {
+                id: 3,
+                title: "O Pincel de Pixel: A Nova Era Digital",
+                category: "ARTES VISUAIS",
+                content: "Para além da especulação financeira, a arte digital encontrou sua alma. Artistas contemporâneos estão usando algoritmos para questionar a própria natureza da criatividade humana.",
+                date: "21 DEZ 2025",
+                image: "https://images.unsplash.com/photo-1547891299-0197213ee47a?auto=format&fit=crop&q=80&w=1000"
+            },
+            {
+                id: 4,
+                title: "Arquitetura Brutalista: O Retorno do Concreto",
+                category: "CULTURA",
+                content: "O cinza nunca foi tão vibrante. O ressurgimento do design brutalista na web e na vida real marca um desejo por honestidade estrutural em tempos de filtros excessivos.",
+                date: "20 DEZ 2025",
+                image: "https://images.unsplash.com/photo-1518005020410-d986422f2814?auto=format&fit=crop&q=80&w=1000"
+            }
+        ];
+
+        let currentCategory = 'ALL';
+
+        function filterByCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.toggle('active', link.innerText.toUpperCase() === cat || (cat === 'ALL' && link.innerText === 'Início'));
+            });
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        window.filterByCategory = filterByCategory;
+
+        function render() {
+            const hero = document.getElementById('hero-article');
+            const grid = document.getElementById('news-grid');
+            const empty = document.getElementById('empty-state');
+            
+            const filtered = currentCategory === 'ALL' ? articles : articles.filter(a => a.category === currentCategory);
+            
+            if (filtered.length === 0) {
+                hero.innerHTML = ''; grid.innerHTML = ''; empty.classList.remove('hidden'); return;
+            }
+            
+            empty.classList.add('hidden');
+            const [top, ...rest] = filtered;
+            
+            hero.innerHTML = `
+                <div onclick="openReader(${top.id})" class="group glass-card relative h-[75vh] cursor-pointer interactive reveal active">
+                    <div class="img-zoom h-full">
+                        <img src="${top.image}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="hero-title-overlay">
+                        <span class="text-[10px] font-black text-[#bfff00] tracking-[0.8em] mb-4 block uppercase magnify-zone">// ${top.category}</span>
+                        <h2 class="text-display text-6xl md:text-[10rem] transition-transform duration-700 group-hover:scale-[1.03] magnify-zone">${top.title}</h2>
+                        <div class="mt-8 flex items-center gap-6 opacity-60">
+                            <span class="text-[9px] font-black tracking-widest">${top.date}</span>
+                        </div>
+                    </div>
+                </div>`;
+
+            grid.innerHTML = rest.map((art, idx) => {
+                const spans = ['lg:col-span-8', 'lg:col-span-4', 'lg:col-span-6', 'lg:col-span-6'];
+                const currentSpan = spans[idx % spans.length];
+                
+                return `
+                <div onclick="openReader(${art.id})" class="${currentSpan} glass-card group cursor-pointer reveal active">
+                    <div class="img-zoom h-64 md:h-[450px] interactive">
+                        <img src="${art.image}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-10">
+                        <span class="text-[9px] font-black text-[#bfff00] tracking-[0.4em] mb-4 block uppercase magnify-zone">${art.category}</span>
+                        <h3 class="text-display text-4xl mb-6 group-hover:text-[#bfff00] transition-colors magnify-zone">${art.title}</h3>
+                        <p class="font-editorial text-lg opacity-40 line-clamp-2 italic mb-8 magnify-zone">${art.content}</p>
+                        <div class="flex justify-between items-center pt-6 border-t border-white/5 opacity-30 interactive">
+                            <span class="text-[9px] font-black">${art.date}</span>
+                            <span class="text-[9px] font-black tracking-widest underline underline-offset-4 decoration-[#bfff00]">ABRIR</span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            
+            setupInteractions();
+        }
+
+        function openReader(id) {
+            const art = articles.find(a => a.id === id);
+            const content = document.getElementById('reader-content');
+            document.getElementById('reader-id').innerText = String(art.id).padStart(2, '0');
+            
+            content.innerHTML = `
+                <div class="text-center mb-16">
+                    <span class="inline-block text-[#bfff00] text-[10px] font-black mb-8 uppercase tracking-[0.4em] magnify-zone">${art.category}</span>
+                    <h1 class="text-display text-5xl md:text-7xl mb-10 magnify-zone">${art.title}</h1>
+                    <div class="w-12 h-1 bg-[#bfff00] mx-auto mb-10"></div>
+                </div>
+                <div class="mb-16 rounded-[2rem] overflow-hidden border border-white/10 shadow-xl interactive">
+                    <img src="${art.image}" class="w-full h-auto">
+                </div>
+                <div class="font-editorial text-xl md:text-2xl leading-relaxed opacity-90 text-justify mb-20 px-4 magnify-zone">
+                    ${art.content}
+                </div>
+                <div class="text-center opacity-20 py-10">
+                    <p class="text-[9px] font-black tracking-[1.5em] uppercase">ZÊNITE ARCHIVE // 2025</p>
+                </div>`;
+            
+            document.getElementById('reader-overlay').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            setupInteractions();
+        }
+
+        function closeReader() {
+            document.getElementById('reader-overlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('reader-overlay').onscroll = e => {
+            const winScroll = e.target.scrollTop;
+            const height = e.target.scrollHeight - e.target.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progress-bar').style.width = scrolled + "%";
+        };
+
+        window.onload = render;
+    </script>
+</body>
+</html>
